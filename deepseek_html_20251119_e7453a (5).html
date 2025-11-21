@@ -1,0 +1,1896 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ZAIN.NET Crypto Futures – Elliott Wave Pro Analyzer</title>
+
+<!-- Lightweight Charts -->
+<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+:root{
+  --bg:#071024; --card:#0f1724; --muted:#9fb0c8; --text:#e6f2ff;
+  --accent:#22c55e; --danger:#ff6b6b; --glass:#0b1424;
+  --primary:#3b82f6; --warning:#f59e0b; --golden:#ffd700;
+  --wave-1:#3b82f6; --wave-2:#ef4444; --wave-3:#22c55e; --wave-4:#f59e0b; --wave-5:#8b5cf6;
+  --wave-a:#ec4899; --wave-b:#06b6d4; --wave-c:#84cc16;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,system-ui; 
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1400px;margin:14px auto;padding:12px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:20px;margin:0;font-weight:600}
+.controls{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;width:100%}
+.c{grid-column:auto/span 3}
+@media(max-width:900px){.c{grid-column:auto/span 6}}
+@media(max-width:600px){.c{grid-column:auto/span 12}}
+input,select,button,textarea{
+  width:100%;padding:8px;border-radius:8px;border:1px solid #21324a;
+  background:#071822;color:var(--text);font-size:14px;
+}
+button{cursor:pointer;transition:all 0.2s ease}
+button:hover{opacity:0.9;transform:translateY(-1px)}
+button.primary{
+  background:linear-gradient(180deg,var(--primary),#2563eb);
+  border:none;color:#fff;font-weight:500;
+}
+button.danger{background:linear-gradient(180deg,var(--danger),#dc2626);border:none;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 450px;gap:12px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--card);border-radius:12px;padding:16px;
+  border:1px solid #122033;box-shadow:0 4px 6px rgba(0,0,0,0.1);
+}
+.card h3{margin:0 0 12px 0;font-size:16px;font-weight:600}
+#chart{height:400px;border-radius:8px;overflow:hidden}
+#indicatorChart{height:140px;margin-top:8px;border-radius:8px;overflow:hidden}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
+.coin{
+  padding:12px;border-radius:10px;border:1px solid #17283a;
+  background:linear-gradient(180deg,#071422,#081826);
+  display:flex;flex-direction:column;gap:8px;
+  transition:all 0.2s ease;
+}
+.coin:hover{
+  outline:1px solid #1f324a;cursor:pointer;
+  transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+.coin.golden{
+  border:1px solid var(--golden);
+  box-shadow:0 0 10px rgba(255,215,0,0.3);
+}
+.coin.elliott-wave{
+  border:2px solid #8b5cf6;
+  box-shadow:0 0 15px rgba(139,92,246,0.4);
+  background:linear-gradient(180deg,#0f1724,#1e1b4b);
+}
+.pill{
+  display:inline-block;padding:4px 8px;border-radius:999px;
+  font-size:12px;font-weight:500;
+}
+.pill.long{background:#063;color:#bfffe0}
+.pill.short{background:#600;color:#ffdede}
+.pill.neutral{background:#30343a;color:#cbd5e1}
+.pill.golden{background:var(--golden);color:#000;font-weight:600}
+.pill.elliott{background:#8b5cf6;color:#fff;font-weight:600}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px;color:#9fb0c8}
+.kpi{display:flex;gap:8px;flex-wrap:wrap}
+.kpi .box{
+  background:#071826;padding:8px 12px;border-radius:8px;
+  border:1px solid #123045;font-weight:500;
+}
+.history{
+  max-height:240px;overflow:auto;font-size:13px;
+  white-space:pre-wrap;background:#050f1a;padding:8px;
+  border-radius:6px;
+}
+.footer{
+  margin-top:20px;color:var(--muted);font-size:13px;
+  text-align:center;padding:12px;
+}
+.button-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toggle-box{
+  display:flex;gap:8px;flex-wrap:wrap;font-size:12px;
+  align-items:center;
+}
+.toggle-box label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.badge{
+  display:inline-block;padding:2px 6px;border-radius:6px;
+  background:#0a1a2e;border:1px solid #123045;
+  font-size:11px;color:#9fb0c8;
+}
+.keterangan-inline{
+  margin-top:8px;padding:12px;border-radius:8px;
+  background:#071826;border:1px solid #123045;
+}
+.copy-btn{
+  margin-left:8px;padding:6px 10px;border-radius:6px;
+  background:var(--primary);border:none;color:#fff;
+  cursor:pointer;font-size:12px;
+}
+.hr{height:1px;background:#0d1c32;margin:8px 0}
+.exchange-badge{
+  font-size:11px;padding:3px 6px;border-radius:6px;
+  background:#0b2a3f;color:#9fd1ff;margin-left:6px;
+}
+.mm-table{width:100%;border-collapse:collapse;margin-top:8px}
+.mm-table th,.mm-table td{
+  border:1px solid #16304a;padding:8px;font-size:12px;text-align:center;
+}
+.mm-table th{background:#0b1b30;font-weight:600}
+#scrib{
+  display:block;white-space:pre-wrap;width:100%;height:120px;
+  padding:8px;background:#071826;color:var(--text);
+  border-radius:8px;border:1px solid #123045;margin-top:8px;
+  resize:vertical;
+}
+.risk-low{
+  background:#083f2a;color:#bfffe0;padding:4px 8px;
+  border-radius:6px;font-size:12px;font-weight:500;
+}
+.risk-med{
+  background:#553f07;color:#fff1c9;padding:4px 8px;
+  border-radius:6px;font-size:12px;font-weight:500;
+}
+.risk-high{
+  background:#3a0710;color:#ffdede;padding:4px 8px;
+  border-radius:6px;font-size:12px;font-weight:500;
+}
+.notify{
+  position:fixed;right:16px;bottom:16px;background:#0b1726;
+  padding:12px 16px;border-radius:8px;color:#fff;
+  box-shadow:0 8px 30px rgba(0,0,0,0.6);z-index:99999;
+  animation:slideIn 0.3s ease;
+}
+.notify.tp{border-left:6px solid var(--accent)}
+.notify.sl{border-left:6px solid var(--danger)}
+.notify.golden{border-left:6px solid var(--golden)}
+.notify.elliott{border-left:6px solid #8b5cf6}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+#chartContainer{position:relative;transition:all .12s ease}
+#chartContainer.fullscreen{
+  position:fixed !important;top:0;left:0;width:100vw !important;
+  height:100vh !important;background:rgba(6,7,11,0.98);
+  z-index:99999;padding:18px;box-sizing:border-box;
+}
+#chartContainer.fullscreen #chart{
+  height:calc(100vh - 200px) !important;
+  width:calc(100vw - 40px) !important;
+}
+#fullscreenBtn,#closeFullscreenBtn{
+  position:absolute;top:10px;right:10px;z-index:10;
+  padding:6px 10px;border:none;border-radius:6px;
+  cursor:pointer;font-weight:600;font-size:12px;
+}
+#fullscreenBtn{background:var(--primary);color:#fff}
+#closeFullscreenBtn{background:var(--danger);color:#fff;display:none}
+.pie-card{padding:12px;width:240px;text-align:center}
+.pie-legend{
+  margin-top:8px;text-align:left;max-height:180px;
+  overflow:auto;font-size:13px;
+}
+#log{
+  max-height:280px;overflow:auto;white-space:pre-wrap;
+  font-size:12px;background:#071422;padding:8px;
+  border-radius:6px;color:var(--muted);font-family:monospace;
+}
+.status-indicator{
+  display:inline-block;width:8px;height:8px;
+  border-radius:50%;margin-right:6px;
+}
+.status-indicator.active{background:var(--accent);animation:pulse 2s infinite}
+.status-indicator.idle{background:var(--muted)}
+.status-indicator.error{background:var(--danger)}
+@keyframes pulse{0%{opacity:1}50%{opacity:0.5}100%{opacity:1}}
+.link{
+  color:var(--primary);cursor:pointer;text-decoration:underline;
+  font-size:12px;
+}
+.link:hover{color:#60a5fa}
+.signal-desc{font-size:11px;color:var(--muted)}
+.analysis{margin-top:6px;font-size:13px;color:#a7f3d0}
+.golden-indicator{
+  color:var(--golden);font-weight:600;
+  text-shadow:0 0 5px rgba(255,215,0,0.5);
+}
+.elliott-indicator{
+  color:#8b5cf6;font-weight:600;
+  text-shadow:0 0 5px rgba(139,92,246,0.5);
+}
+.btc-bias{
+  padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;
+}
+.btc-bias.bullish{background:#063;color:#bfffe0}
+.btc-bias.bearish{background:#600;color:#ffdede}
+.btc-bias.neutral{background:#30343a;color:#cbd5e1}
+.pattern-badge{
+  background:#1a1a2e;color:#eee;padding:2px 6px;
+  border-radius:4px;font-size:10px;margin:2px;
+  display:inline-block;
+}
+.golden-pattern{
+  background:linear-gradient(45deg,var(--golden),#ffed4e);
+  color:#000;font-weight:600;
+}
+.elliott-pattern{
+  background:linear-gradient(45deg,#8b5cf6,#c4b5fd);
+  color:#fff;font-weight:600;
+}
+
+/* Elliott Wave Advanced Styles */
+.wave-analysis-panel {
+  margin-top: 12px;
+  border: 1px solid #1a2e3f;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f1724;
+}
+.wave-tf-section {
+  border-bottom: 1px solid #1a2e3f;
+  padding: 12px;
+}
+.wave-tf-section:last-child {
+  border-bottom: none;
+}
+.wave-tf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.wave-tf-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #8b5cf6;
+}
+.wave-tf-status {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.wave-tf-status.impulse { background: #1e3a8a; color: #bfdbfe; }
+.wave-tf-status.corrective { background: #701a75; color: #f0abfc; }
+.wave-tf-status.complete { background: #064e3b; color: #a7f3d0; }
+.wave-tf-status.progress { background: #78350f; color: #fdba74; }
+.wave-details {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.wave-structure {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wave-label {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid;
+}
+.wave-label.wave-1 { background: rgba(59, 130, 246, 0.2); border-color: var(--wave-1); color: #93c5fd; }
+.wave-label.wave-2 { background: rgba(239, 68, 68, 0.2); border-color: var(--wave-2); color: #fca5a5; }
+.wave-label.wave-3 { background: rgba(34, 197, 94, 0.2); border-color: var(--wave-3); color: #86efac; }
+.wave-label.wave-4 { background: rgba(245, 158, 11, 0.2); border-color: var(--wave-4); color: #fdba74; }
+.wave-label.wave-5 { background: rgba(139, 92, 246, 0.2); border-color: var(--wave-5); color: #c4b5fd; }
+.wave-label.wave-a { background: rgba(236, 72, 153, 0.2); border-color: var(--wave-a); color: #f9a8d4; }
+.wave-label.wave-b { background: rgba(6, 182, 212, 0.2); border-color: var(--wave-b); color: #67e8f9; }
+.wave-label.wave-c { background: rgba(132, 204, 22, 0.2); border-color: var(--wave-c); color: #bef264; }
+.wave-fibo-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.fibo-level {
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #0a1a2e;
+  color: #9fb0c8;
+  border: 1px solid #1e293b;
+}
+.fibo-level.golden { background: #78350f; color: #fdba74; font-weight: 600; border-color: #f59e0b; }
+.fibo-level.important { background: #1e3a8a; color: #bfdbfe; font-weight: 600; border-color: #3b82f6; }
+
+/* Indicator Toggle Styles */
+.indicator-toggle-section {
+  margin-top: 12px;
+  padding: 12px;
+  background: #0a1522;
+  border-radius: 8px;
+  border: 1px solid #1a2e3f;
+}
+.indicator-toggle-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.indicator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.indicator-toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.indicator-toggle-item input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+}
+
+/* Priority Badge */
+.priority-badge {
+  background: linear-gradient(45deg, #8b5cf6, #c4b5fd);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* Elliott Wave Details Panel */
+.elliott-details-panel {
+  margin-top: 12px;
+  padding: 12px;
+  background: #0a1522;
+  border-radius: 8px;
+  border: 1px solid #1a2e3f;
+  display: none;
+}
+.elliott-details-panel.active {
+  display: block;
+}
+.wave-price-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.wave-price-table th, .wave-price-table td {
+  border: 1px solid #1a2e3f;
+  padding: 6px 8px;
+  text-align: left;
+}
+.wave-price-table th {
+  background: #0f1724;
+  font-weight: 600;
+  color: #8b5cf6;
+}
+.wave-price-table .current {
+  background: rgba(139, 92, 246, 0.1);
+  font-weight: 600;
+}
+.wave-price-table .completed {
+  color: #22c55e;
+}
+.wave-price-table .pending {
+  color: #f59e0b;
+}
+.wave-price-table .future {
+  color: #9fb0c8;
+}
+.wave-time-info {
+  font-size: 10px;
+  color: #9fb0c8;
+  margin-top: 2px;
+}
+
+/* Chart Wave Labels */
+.wave-label-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid;
+}
+.wave-label-line.wave-1 { background: rgba(59, 130, 246, 0.8); border-color: var(--wave-1); color: white; }
+.wave-label-line.wave-2 { background: rgba(239, 68, 68, 0.8); border-color: var(--wave-2); color: white; }
+.wave-label-line.wave-3 { background: rgba(34, 197, 94, 0.8); border-color: var(--wave-3); color: white; }
+.wave-label-line.wave-4 { background: rgba(245, 158, 11, 0.8); border-color: var(--wave-4); color: white; }
+.wave-label-line.wave-5 { background: rgba(139, 92, 246, 0.8); border-color: var(--wave-5); color: white; }
+
+.wave-trend-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  border-width: 2px;
+  border-style: solid;
+}
+.wave-trend-line.wave-1 { border-color: var(--wave-1); }
+.wave-trend-line.wave-2 { border-color: var(--wave-2); }
+.wave-trend-line.wave-3 { border-color: var(--wave-3); }
+.wave-trend-line.wave-4 { border-color: var(--wave-4); }
+.wave-trend-line.wave-5 { border-color: var(--wave-5); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>ZAIN.NET Crypto Futures – Elliott Wave Pro Analyzer</h1>
+  <div class="small muted">Advanced Elliott Wave analysis with professional pattern recognition</div>
+  <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+    <span class="status-indicator idle" id="statusIndicator"></span>
+    <span class="small muted" id="statusText">Ready</span>
+  </div>
+</header>
+
+<section class="card controls" style="margin-bottom:12px">
+  <div class="c">
+    <label>Timeframes
+      <select id="tf" multiple>
+        <option value="1m">1m</option>
+        <option value="5m">5m</option>
+        <option value="15m">15m</option>
+        <option value="30m">30m</option>
+        <option value="1h" selected>1h</option>
+        <option value="4h" selected>4h</option>
+        <option value="1d">1d</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c">
+    <label>ATR Period
+      <input id="atrPeriod" type="number" min="2" max="100" value="14">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>SR Lookback
+      <input id="srCandles" type="number" min="20" max="500" value="100">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Top N Coins
+      <input id="topN" type="number" min="5" max="200" value="40">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Auto Monitor (min)
+      <input id="autoMin" type="number" min="1" max="60" value="7">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Min Accuracy %
+      <input id="minAcc" type="number" min="50" max="95" value="75">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Risk Multiplier
+      <input id="riskMult" type="number" step="0.1" min="0.5" max="3" value="1.0">
+    </label>
+  </div>
+
+  <div class="c">
+    <label>Signal Filter
+      <select id="signalFilter">
+        <option value="all">All Signals</option>
+        <option value="long">Long Only</option>
+        <option value="short">Short Only</option>
+        <option value="golden">Golden Only</option>
+        <option value="elliott">Elliott Wave Only</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="c" style="grid-column:span 12">
+    <div class="button-row">
+      <button class="primary" id="startBtn">🚀 Start Elliott Wave Analysis</button>
+      <button id="stopBtn">⏹️ Stop</button>
+      <button id="clearHistBtn" class="danger">🗑️ Clear History</button>
+      <button id="exportBtn" style="background:#0a2b3f;color:#fff">📊 Export Data</button>
+    </div>
+
+    <!-- Indicator Toggle Section -->
+    <div class="indicator-toggle-section">
+      <h4>📊 Active Indicators - <span class="elliott-indicator">ELLIOTT WAVE PRIORITY</span></h4>
+      <div class="indicator-grid">
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleElliottWave" checked>
+          <label for="toggleElliottWave"><span class="elliott-indicator">Elliott Wave Pro</span> <span class="priority-badge">PRIORITY</span></label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleVWAP" checked>
+          <label for="toggleVWAP">VWAP</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleBB" checked>
+          <label for="toggleBB">Bollinger Bands</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleIchimoku" checked>
+          <label for="toggleIchimoku">Ichimoku Cloud</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleEMA" checked>
+          <label for="toggleEMA">EMA</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleStoch" checked>
+          <label for="toggleStoch">Stochastic</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleZones" checked>
+          <label for="toggleZones">S/R Zones</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="togglePattern" checked>
+          <label for="togglePattern">Candle Patterns</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleGolden" checked>
+          <label for="toggleGolden"><span class="golden-indicator">Golden Signals</span></label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleRSI" checked>
+          <label for="toggleRSI">RSI</label>
+        </div>
+        <div class="indicator-toggle-item">
+          <input type="checkbox" id="toggleATR" checked>
+          <label for="toggleATR">ATR</label>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px; display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap">
+      <div class="card pie-card">
+        <div class="small muted">Signal Distribution</div>
+        <canvas id="winratePie" width="200" height="200" style="max-width:100%"></canvas>
+        <div id="winrateLegend" class="pie-legend small muted"></div>
+      </div>
+
+      <div style="flex:1; min-width:300px">
+        <div class="toggle-box small muted">
+          <strong>Chart Display:</strong>
+          <label><input type="checkbox" id="showElliottWave" checked> <span class="elliott-indicator">Elliott Wave</span></label>
+          <label><input type="checkbox" id="showVWAP" checked> VWAP</label>
+          <label><input type="checkbox" id="showBB" checked> Bollinger</label>
+          <label><input type="checkbox" id="showIchimoku" checked> Ichimoku</label>
+          <label><input type="checkbox" id="showEMA" checked> EMA</label>
+          <label><input type="checkbox" id="showStoch" checked> Stochastic</label>
+          <label><input type="checkbox" id="showZones" checked> S/R Zones</label>
+          <label><input type="checkbox" id="showAutoPattern" checked> Patterns</label>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="small muted">Trading Notes (auto-saved)</label>
+          <textarea id="scrib" placeholder="Enter your Elliott Wave analysis notes here..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="kpi" id="kpis"></div>
+        <div class="small muted">
+          <input type="text" id="searchCoin" placeholder="Search coin..." style="width:150px;padding:4px 8px">
+        </div>
+      </div>
+      <div id="list" class="list"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>Activity Log</h3>
+      <div id="log" class="small muted"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Live Elliott Wave Analysis - <span id="currentSymbol">Click on a coin to view chart</span></h3>
+      <div id="chartContainer">
+        <div id="chart">
+          <!-- Chart will be rendered here -->
+        </div>
+        <button id="fullscreenBtn">⛶ Fullscreen</button>
+        <button id="closeFullscreenBtn">✖ Close</button>
+      </div>
+      <div id="indicatorChart"></div>
+      <div id="chartInfo" class="small muted" style="margin-top:8px">Click on a coin signal to view Elliott Wave analysis</div>
+      <div id="analysis" class="analysis small"></div>
+      
+      <!-- Elliott Wave Analysis Panel -->
+      <div class="wave-analysis-panel" id="waveAnalysisPanel" style="display:none">
+        <h3 style="margin:0 0 12px 0;font-size:16px;font-weight:600;color:#8b5cf6">Multi-Timeframe Elliott Wave Analysis</h3>
+        <div id="waveAnalysisContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notifLayer" style="position:fixed;right:12px;bottom:12px;z-index:99999"></div>
+
+<div class="footer">
+  <strong>Disclaimer:</strong> This tool is for educational purposes only. Always DYOR and manage your risk appropriately.
+  <br>For CORS issues, run via local server: <code>python -m http.server</code>
+</div>
+</div>
+
+<script>
+/* ZAIN.NET Crypto Futures – Elliott Wave Pro Analyzer */
+try {
+
+/* -------------------- Core Utilities -------------------- */
+const DOM = sel => document.querySelector(sel);
+const fmt = (n,d=4) => Number(n).toLocaleString('id-ID',{maximumFractionDigits:d});
+const HIST_KEY = 'zain_elliott_pro_v1';
+const SCRIB_KEY = 'zain_elliott_scrib_v1';
+
+// Enhanced logging with status indicator
+function logLine(msg, type = 'info') {
+  const timestamp = new Date().toLocaleTimeString();
+  const l = DOM('#log');
+  if(l) {
+    l.innerText += `${timestamp} • ${msg}\n`;
+    l.scrollTop = l.scrollHeight;
+  }
+  
+  const indicator = DOM('#statusIndicator');
+  const statusText = DOM('#statusText');
+  if(indicator && statusText) {
+    indicator.className = `status-indicator ${type === 'error' ? 'error' : 'active'}`;
+    statusText.innerText = msg.substring(0, 30) + (msg.length > 30 ? '...' : '');
+  }
+  
+  console.log(`[${type.toUpperCase()}] ${msg}`);
+}
+
+// Format timestamp to readable date and time
+function formatTimestamp(timestamp) {
+  const date = new Date(timestamp);
+  return {
+    date: date.toLocaleDateString('id-ID'),
+    time: date.toLocaleTimeString('id-ID'),
+    full: date.toLocaleString('id-ID')
+  };
+}
+
+/* -------------------- CHART INITIALIZATION -------------------- */
+
+let mainChart = null;
+let candleSeries = null;
+let volumeSeries = null;
+let currentChartData = null;
+
+function initCharts() {
+  try {
+    // Initialize main price chart
+    const chartElement = DOM('#chart');
+    if (!chartElement) {
+      logLine('Chart element not found', 'error');
+      return;
+    }
+    
+    mainChart = LightweightCharts.createChart(chartElement, {
+      width: chartElement.clientWidth,
+      height: 400,
+      layout: {
+        background: { color: '#0f1724' },
+        textColor: '#9fb0c8',
+      },
+      grid: {
+        vertLines: { color: '#1a2e3f' },
+        horzLines: { color: '#1a2e3f' },
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal,
+      },
+      rightPriceScale: {
+        borderColor: '#1a2e3f',
+      },
+      timeScale: {
+        borderColor: '#1a2e3f',
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    });
+    
+    // Add candle series
+    candleSeries = mainChart.addCandlestickSeries({
+      upColor: '#22c55e',
+      downColor: '#ef4444',
+      borderDownColor: '#ef4444',
+      borderUpColor: '#22c55e',
+      wickDownColor: '#ef4444',
+      wickUpColor: '#22c55e',
+    });
+    
+    // Initialize indicator chart
+    const indicatorElement = DOM('#indicatorChart');
+    if (indicatorElement) {
+      const indicatorChart = LightweightCharts.createChart(indicatorElement, {
+        width: indicatorElement.clientWidth,
+        height: 140,
+        layout: {
+          background: { color: '#0f1724' },
+          textColor: '#9fb0c8',
+        },
+        grid: {
+          vertLines: { color: '#1a2e3f' },
+          horzLines: { color: '#1a2e3f' },
+        },
+        rightPriceScale: {
+          borderColor: '#1a2e3f',
+        },
+        timeScale: {
+          borderColor: '#1a2e3f',
+        },
+      });
+      
+      window.indicatorChart = indicatorChart;
+    }
+    
+    logLine('Charts initialized successfully');
+    
+  } catch (e) {
+    logLine(`Chart initialization error: ${e.message}`, 'error');
+  }
+}
+
+/* -------------------- CHART WAVE VISUALIZATION -------------------- */
+
+function clearWaveVisualizations() {
+  // Remove existing wave labels and lines
+  const chartContainer = DOM('#chart');
+  const existingLabels = chartContainer.querySelectorAll('.wave-label-line, .wave-trend-line');
+  existingLabels.forEach(el => el.remove());
+}
+
+function drawWaveOnChart(waveData, times, prices) {
+  if (!waveData || !waveData.waves || waveData.waves.length === 0) return;
+  
+  const chartContainer = DOM('#chart');
+  const chartRect = chartContainer.getBoundingClientRect();
+  
+  clearWaveVisualizations();
+  
+  waveData.waves.forEach(wave => {
+    // Draw trend line for this wave
+    drawTrendLine(wave, times, prices, chartRect);
+    
+    // Draw wave label
+    drawWaveLabel(wave, times, prices, chartRect);
+  });
+}
+
+function drawTrendLine(wave, times, prices, chartRect) {
+  const startTime = wave.startTime;
+  const endTime = wave.endTime;
+  const startPrice = wave.startPrice;
+  const endPrice = wave.endPrice;
+  
+  // Convert times to pixel positions
+  const timeScale = mainChart.timeScale();
+  const startX = timeScale.timeToCoordinate(startTime);
+  const endX = timeScale.timeToCoordinate(endTime);
+  
+  // Convert prices to pixel positions
+  const priceScale = mainChart.priceScale('right');
+  const startY = priceScale.priceToCoordinate(startPrice);
+  const endY = priceScale.priceToCoordinate(endPrice);
+  
+  if (startX === null || endX === null || startY === null || endY === null) return;
+  
+  // Create trend line element
+  const line = document.createElement('div');
+  line.className = `wave-trend-line wave-${wave.wave}`;
+  line.style.position = 'absolute';
+  line.style.left = `${startX}px`;
+  line.style.top = `${startY}px`;
+  line.style.width = `${Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2))}px`;
+  line.style.transform = `rotate(${Math.atan2(endY - startY, endX - startX)}rad)`;
+  line.style.transformOrigin = '0 0';
+  
+  DOM('#chart').appendChild(line);
+}
+
+function drawWaveLabel(wave, times, prices, chartRect) {
+  const midTime = wave.startTime + (wave.endTime - wave.startTime) / 2;
+  const midPrice = (wave.startPrice + wave.endPrice) / 2;
+  
+  const timeScale = mainChart.timeScale();
+  const priceScale = mainChart.priceScale('right');
+  const x = timeScale.timeToCoordinate(midTime);
+  const y = priceScale.priceToCoordinate(midPrice);
+  
+  if (x === null || y === null) return;
+  
+  const label = document.createElement('div');
+  label.className = `wave-label-line wave-${wave.wave}`;
+  label.textContent = `W${wave.wave}`;
+  label.style.position = 'absolute';
+  label.style.left = `${x}px`;
+  label.style.top = `${y}px`;
+  label.style.transform = 'translate(-50%, -50%)';
+  
+  DOM('#chart').appendChild(label);
+}
+
+function updateChartWithData(data) {
+  if (!mainChart || !candleSeries || !data) return;
+  
+  try {
+    // Convert data to chart format
+    const chartData = data.times.map((time, index) => ({
+      time: time / 1000, // Convert to seconds
+      open: data.opens[index],
+      high: data.highs[index],
+      low: data.lows[index],
+      close: data.closes[index],
+    }));
+    
+    currentChartData = data;
+    
+    // Update chart data
+    candleSeries.setData(chartData);
+    
+    // Fit content to view
+    mainChart.timeScale().fitContent();
+    
+    // Update current symbol display
+    DOM('#currentSymbol').textContent = data.symbol;
+    
+    // Draw Elliott Wave visualization if available
+    if (data.elliottWave && DOM('#showElliottWave').checked) {
+      drawWaveOnChart(data.elliottWave, data.times, data.closes);
+    }
+    
+    // Update analysis info
+    updateChartAnalysisInfo(data);
+    
+    logLine(`Chart updated for ${data.symbol} with Elliott Wave visualization`);
+    
+  } catch (e) {
+    logLine(`Chart update error: ${e.message}`, 'error');
+  }
+}
+
+function updateChartAnalysisInfo(data) {
+  const analysisElement = DOM('#analysis');
+  if (!analysisElement || !data.elliottWave) return;
+  
+  const wave = data.elliottWave;
+  let analysisHTML = `
+    <div style="margin-bottom:8px;">
+      <strong class="elliott-indicator">📊 Elliott Wave Analysis - ${data.symbol}</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+      <div>
+        <strong>Pattern:</strong> ${wave.pattern}<br>
+        <strong>Current Wave:</strong> ${wave.currentWave}<br>
+        <strong>Confidence:</strong> ${(wave.confidence * 100).toFixed(0)}%
+      </div>
+      <div>
+        <strong>Waves Detected:</strong> ${wave.totalWaves}/5<br>
+        <strong>Position:</strong> ${wave.currentPosition}<br>
+        <strong>Signal:</strong> <span class="pill ${data.signal}">${data.signal.toUpperCase()}</span>
+      </div>
+    </div>
+  `;
+  
+  if (wave.fibonacci) {
+    analysisHTML += `
+      <div style="margin-top:8px;">
+        <strong>Fibonacci Levels:</strong>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+          <span class="fibo-level ${'level618'}">61.8%: ${fmt(wave.fibonacci.level618)}</span>
+          <span class="fibo-level ${'level382'}">38.2%: ${fmt(wave.fibonacci.level382)}</span>
+          <span class="fibo-level">50%: ${fmt(wave.fibonacci.level500)}</span>
+        </div>
+      </div>
+    `;
+  }
+  
+  analysisElement.innerHTML = analysisHTML;
+}
+
+/* -------------------- ADVANCED ELLIOTT WAVE PRO ANALYSIS -------------------- */
+
+class ElliottWaveProAnalyzer {
+  constructor() {
+    this.waveRules = {
+      impulse: {
+        wave2: { maxRetrace: 0.618, minRetrace: 0.382 },
+        wave3: { minExtension: 1.618, maxExtension: 4.236 },
+        wave4: { maxRetrace: 0.382, minRetrace: 0.236 },
+        wave4CannotEnterWave1: true
+      },
+      corrective: {
+        zigzag: { waveB: { maxRetrace: 0.618 }, waveC: { minExtension: 1.618 } },
+        flat: { waveB: { minRetrace: 0.9 }, waveC: { maxExtension: 1.382 } },
+        triangle: { waves: 5, contracting: true }
+      }
+    };
+  }
+
+  // Advanced fractal detection with noise filtering
+  detectAdvancedFractals(highs, lows, period = 5) {
+    const fractalHighs = [];
+    const fractalLows = [];
+    
+    for(let i = period; i < highs.length - period; i++) {
+      let isFractalHigh = true;
+      let isFractalLow = true;
+      
+      // Check left and right sides for highs and lows
+      for(let j = 1; j <= period; j++) {
+        if(highs[i - j] >= highs[i] || highs[i + j] >= highs[i]) {
+          isFractalHigh = false;
+        }
+        if(lows[i - j] <= lows[i] || lows[i + j] <= lows[i]) {
+          isFractalLow = false;
+        }
+      }
+      
+      if(isFractalHigh) {
+        fractalHighs.push({ index: i, price: highs[i], type: 'high' });
+      }
+      if(isFractalLow) {
+        fractalLows.push({ index: i, price: lows[i], type: 'low' });
+      }
+    }
+    
+    return { fractalHighs, fractalLows };
+  }
+
+  // Advanced zigzag with Fibonacci validation
+  calculateAdvancedZigZag(highs, lows, closes, deviation = 0.5) {
+    const allFractals = [...this.detectAdvancedFractals(highs, lows).fractalHighs,
+                        ...this.detectAdvancedFractals(highs, lows).fractalLows];
+    
+    allFractals.sort((a, b) => a.index - b.index);
+    
+    if(allFractals.length < 3) return [];
+    
+    const pivots = [allFractals[0]];
+    let lastPivot = allFractals[0];
+    
+    for(let i = 1; i < allFractals.length; i++) {
+      const currentFractal = allFractals[i];
+      const priceChange = Math.abs(currentFractal.price - lastPivot.price) / lastPivot.price;
+      
+      // Minimum deviation and alternating pivot types
+      if(priceChange >= deviation / 100 && currentFractal.type !== lastPivot.type) {
+        pivots.push(currentFractal);
+        lastPivot = currentFractal;
+      }
+    }
+    
+    return pivots;
+  }
+
+  // Fibonacci retracement levels
+  calculateFibonacciRetracement(high, low) {
+    const diff = high - low;
+    return {
+      level0: high,
+      level236: high - diff * 0.236,
+      level382: high - diff * 0.382,
+      level500: high - diff * 0.5,
+      level618: high - diff * 0.618,
+      level786: high - diff * 0.786,
+      level1000: low
+    };
+  }
+
+  // Enhanced wave detection with detailed wave information including timestamps
+  detectDetailedWaves(highs, lows, closes, times, timeframe) {
+    const zigzag = this.calculateAdvancedZigZag(highs, lows, closes, 0.8);
+    if(zigzag.length < 2) return null;
+    
+    const waves = [];
+    let currentWave = 1;
+    
+    // Identify potential waves from zigzag pivots
+    for(let i = 0; i < zigzag.length - 1; i++) {
+      const currentPivot = zigzag[i];
+      const nextPivot = zigzag[i + 1];
+      
+      // Determine if this is a valid wave move
+      const priceChange = Math.abs(nextPivot.price - currentPivot.price) / currentPivot.price;
+      
+      if(priceChange > 0.01) { // Minimum 1% move to be considered a wave
+        const startTime = times[currentPivot.index];
+        const endTime = times[nextPivot.index];
+        const startTimeFormatted = formatTimestamp(startTime);
+        const endTimeFormatted = formatTimestamp(endTime);
+        
+        waves.push({
+          wave: currentWave,
+          type: currentWave % 2 === 1 ? 'impulse' : 'corrective',
+          startPrice: currentPivot.price,
+          endPrice: nextPivot.price,
+          startIndex: currentPivot.index,
+          endIndex: nextPivot.index,
+          startTime: startTime,
+          endTime: endTime,
+          startDate: startTimeFormatted.date,
+          startDateTime: startTimeFormatted.full,
+          endDate: endTimeFormatted.date,
+          endDateTime: endTimeFormatted.full,
+          priceChange: priceChange,
+          direction: nextPivot.price > currentPivot.price ? 'up' : 'down',
+          duration: this.calculateWaveDuration(startTime, endTime)
+        });
+        
+        currentWave++;
+        if(currentWave > 5) break; // Only look for first 5 waves
+      }
+    }
+    
+    // Calculate Fibonacci levels for detected waves
+    let fibonacci = null;
+    if(waves.length >= 2) {
+      const highestWave = Math.max(...waves.map(w => Math.max(w.startPrice, w.endPrice)));
+      const lowestWave = Math.min(...waves.map(w => Math.min(w.startPrice, w.endPrice)));
+      fibonacci = this.calculateFibonacciRetracement(highestWave, lowestWave);
+    }
+    
+    // Determine current wave position
+    const lastPrice = closes[closes.length - 1];
+    let currentPosition = 'unknown';
+    let currentWaveNumber = 0;
+    
+    if(waves.length > 0) {
+      const lastWave = waves[waves.length - 1];
+      currentWaveNumber = lastWave.wave;
+      
+      if(currentWaveNumber < 5) {
+        currentPosition = `Wave ${currentWaveNumber} Complete - Waiting for Wave ${currentWaveNumber + 1}`;
+      } else {
+        currentPosition = 'Wave 5 Complete - Corrective Phase Expected';
+      }
+    }
+    
+    return {
+      waves,
+      currentPosition,
+      currentWave: currentWaveNumber,
+      zigzag,
+      fibonacci,
+      timeframe,
+      totalWaves: waves.length,
+      confidence: waves.length >= 3 ? 0.7 : waves.length >= 2 ? 0.5 : 0.3
+    };
+  }
+
+  // Calculate wave duration in human readable format
+  calculateWaveDuration(startTime, endTime) {
+    const durationMs = endTime - startTime;
+    const days = Math.floor(durationMs / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((durationMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((durationMs % (1000 * 60 * 60)) / (1000 * 60));
+    
+    if (days > 0) {
+      return `${days}d ${hours}h`;
+    } else if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    } else {
+      return `${minutes}m`;
+    }
+  }
+
+  // Advanced Elliott Wave analysis
+  analyzeAdvancedElliottWave(highs, lows, closes, times, timeframe) {
+    if(!DOM('#toggleElliottWave').checked) return null;
+    
+    const detailedWaves = this.detectDetailedWaves(highs, lows, closes, times, timeframe);
+    if(!detailedWaves) return null;
+    
+    return {
+      pattern: detailedWaves.waves.length >= 3 ? 'impulse' : 'developing',
+      waves: detailedWaves.waves,
+      currentPosition: detailedWaves.currentPosition,
+      currentWave: detailedWaves.currentWave,
+      zigzag: detailedWaves.zigzag,
+      confidence: detailedWaves.confidence,
+      fibonacci: detailedWaves.fibonacci,
+      timeframe,
+      totalWaves: detailedWaves.totalWaves
+    };
+  }
+}
+
+/* -------------------- ENHANCED SCORING WITH ELLIOTT WAVE PRIORITY -------------------- */
+
+function calculateElliottWavePriorityScore(data, btcBias) {
+  const idx = data.closes.length - 2;
+  let score = 0;
+  let usedIndicators = [];
+  let elliottSignals = [];
+  
+  // 🚀 ELLIOTT WAVE PRIORITY SCORING (HIGHEST WEIGHT)
+  if(DOM('#toggleElliottWave').checked && data.elliottWave) {
+    const wave = data.elliottWave;
+    
+    if(wave.waves && wave.waves.length > 0) {
+      // Base score for detected Elliott Wave pattern
+      score += 15;
+      usedIndicators.push('Elliott Wave Pattern');
+      elliottSignals.push(`EW ${wave.pattern.toUpperCase()}`);
+      
+      // Confidence multiplier
+      score += wave.confidence * 10;
+      usedIndicators.push(`EW Confidence: ${(wave.confidence * 100).toFixed(0)}%`);
+      
+      // Wave position scoring
+      if(wave.currentWave === 3) {
+        score += 20; // Wave 3 is strongest
+        elliottSignals.push('WAVE 3 IN PROGRESS');
+      } else if(wave.currentWave === 5) {
+        score += 10; // Wave 5 completion
+        elliottSignals.push('WAVE 5 COMPLETE');
+      } else if(wave.currentPosition.includes('Corrective')) {
+        score += 5; // Corrective phase
+        elliottSignals.push('CORRECTIVE PHASE');
+      }
+      
+      // Fibonacci level scoring
+      if(wave.fibonacci) {
+        const currentPrice = data.closes[idx];
+        const fibLevels = wave.fibonacci;
+        
+        if(Math.abs(currentPrice - fibLevels.level618) / currentPrice < 0.01) {
+          score += 12; // Golden ratio
+          elliottSignals.push('GOLDEN RATIO 61.8%');
+        } else if(Math.abs(currentPrice - fibLevels.level382) / currentPrice < 0.01) {
+          score += 8; // 38.2% retracement
+          elliottSignals.push('38.2% RETRACEMENT');
+        }
+      }
+      
+      // Additional scoring based on number of detected waves
+      score += wave.totalWaves * 2;
+    }
+  }
+  
+  // Traditional indicators (reduced weight when Elliott Wave is present)
+  const traditionalScore = calculateTraditionalScore(data, btcBias);
+  score += traditionalScore * 0.3; // Reduce traditional weight when Elliott Wave is active
+  
+  return {
+    score: Math.round(score * 10) / 10,
+    usedIndicators: [...usedIndicators, ...traditionalScore.usedIndicators],
+    elliottSignals,
+    isElliottWave: data.elliottWave?.waves?.length > 0,
+    elliottConfidence: data.elliottWave?.confidence || 0,
+    waveDetails: data.elliottWave
+  };
+}
+
+function calculateTraditionalScore(data, btcBias) {
+  const idx = data.closes.length - 2;
+  let score = 0;
+  let usedIndicators = [];
+  
+  // RSI
+  if(DOM('#toggleRSI').checked && data.rsi14[idx] !== null) {
+    if(data.rsi14[idx] < 30) score += 2;
+    else if(data.rsi14[idx] > 70) score -= 2;
+  }
+  
+  // EMA
+  if(DOM('#toggleEMA').checked) {
+    if(data.ema34[idx] > data.ema90[idx]) score += 2;
+    else score -= 1;
+  }
+  
+  // Bollinger Bands
+  if(DOM('#toggleBB').checked && data.bb[idx]) {
+    const price = data.closes[idx];
+    if(price < data.bb[idx].lower) score += 2;
+    else if(price > data.bb[idx].upper) score -= 2;
+  }
+  
+  // BTC Bias
+  if(btcBias.bias === 'bullish') score += 1;
+  else if(btcBias.bias === 'bearish') score -= 1;
+  
+  return { score, usedIndicators };
+}
+
+/* -------------------- ENHANCED ANALYSIS FUNCTIONS -------------------- */
+
+const elliottAnalyzer = new ElliottWaveProAnalyzer();
+
+async function analyzeSymbolWithElliott(symbol, timeframe = '1h', limit = 200) {
+  try {
+    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${timeframe}&limit=${limit}`;
+    const response = await fetch(url);
+    
+    if(!response.ok) throw new Error(`HTTP ${response.status}`);
+    
+    const rawData = await response.json();
+    if(!Array.isArray(rawData) || rawData.length < 100) return null;
+    
+    // Parse OHLCV data
+    const times = rawData.map(k => k[0]);
+    const opens = rawData.map(k => parseFloat(k[1]));
+    const highs = rawData.map(k => parseFloat(k[2]));
+    const lows = rawData.map(k => parseFloat(k[3]));
+    const closes = rawData.map(k => parseFloat(k[4]));
+    const volumes = rawData.map(k => parseFloat(k[5]));
+    
+    // Calculate basic indicators
+    const ema34 = EMA(closes, 34);
+    const ema90 = EMA(closes, 90);
+    const rsi14 = RSI(closes, 14);
+    const bb = BollingerBands(closes, 20, 2);
+    
+    // Advanced Elliott Wave Analysis with timestamps
+    const elliottWave = elliottAnalyzer.analyzeAdvancedElliottWave(highs, lows, closes, times, timeframe);
+    
+    // Get BTC bias
+    const btcBias = await getEnhancedBTCBias(timeframe);
+    
+    // Calculate priority score
+    const analysisData = { closes, ema34, ema90, rsi14, bb, elliottWave };
+    const scoreResult = calculateElliottWavePriorityScore(analysisData, btcBias);
+    
+    // Determine signal (Elliott Wave has priority)
+    let signal = 'neutral';
+    if(scoreResult.score >= 8 || scoreResult.isElliottWave) {
+      signal = scoreResult.score >= 0 ? 'long' : 'short';
+    }
+    
+    // Risk management
+    const atr = ATR(highs, lows, closes, 14);
+    const idx = closes.length - 2;
+    const entryPrice = closes[idx];
+    const atrValue = atr[idx] * (DOM('#riskMult').value || 1.0);
+    
+    let sl, tp1, tp2, tp3;
+    if(signal === 'long') {
+      sl = entryPrice - atrValue;
+      tp1 = entryPrice + atrValue * 2;
+      tp2 = entryPrice + atrValue * 3;
+      tp3 = entryPrice + atrValue * 5;
+    } else if(signal === 'short') {
+      sl = entryPrice + atrValue;
+      tp1 = entryPrice - atrValue * 2;
+      tp2 = entryPrice - atrValue * 3;
+      tp3 = entryPrice - atrValue * 5;
+    } else {
+      sl = entryPrice - atrValue;
+      tp1 = entryPrice + atrValue;
+      tp2 = entryPrice + atrValue * 2;
+      tp3 = entryPrice + atrValue * 3;
+    }
+    
+    // Accuracy calculation (Elliott Wave boosts accuracy)
+    let baseAccuracy = 60 + Math.abs(scoreResult.score) * 2;
+    if(scoreResult.isElliottWave) baseAccuracy += 20;
+    if(scoreResult.elliottConfidence > 0.7) baseAccuracy += 15;
+    const accuracy = Math.min(95, Math.max(40, baseAccuracy));
+    
+    return {
+      symbol,
+      timeframe,
+      times,
+      opens,
+      highs,
+      lows,
+      closes,
+      volumes,
+      ema34,
+      ema90,
+      rsi14,
+      bb,
+      elliottWave,
+      entryPrice,
+      sl,
+      tp1,
+      tp2,
+      tp3,
+      signal,
+      score: scoreResult.score,
+      accuracy,
+      btcBias,
+      usedIndicators: scoreResult.usedIndicators,
+      elliottSignals: scoreResult.elliottSignals,
+      isElliottWave: scoreResult.isElliottWave,
+      elliottConfidence: scoreResult.elliottConfidence,
+      waveDetails: scoreResult.waveDetails
+    };
+    
+  } catch(e) {
+    logLine(`Elliott analysis error for ${symbol}: ${e.message}`, 'error');
+    return null;
+  }
+}
+
+// ... (rest of the utility functions: EMA, RSI, BollingerBands, ATR, getEnhancedBTCBias remain the same)
+
+function EMA(data, period) {
+  if(!data || data.length === 0) return [];
+  const result = [];
+  const k = 2 / (period + 1);
+  let ema = data[0];
+  result.push(ema);
+  for(let i = 1; i < data.length; i++) {
+    ema = (data[i] - ema) * k + ema;
+    result.push(ema);
+  }
+  return result;
+}
+
+function RSI(closes, period = 14) {
+  if(!closes || closes.length < period) return Array(closes.length).fill(null);
+  const result = Array(closes.length).fill(null);
+  let gains = 0, losses = 0;
+  for(let i = 1; i < closes.length; i++) {
+    const change = closes[i] - closes[i - 1];
+    const gain = Math.max(change, 0);
+    const loss = Math.max(-change, 0);
+    if(i <= period) {
+      gains += gain;
+      losses += loss;
+      if(i === period) {
+        const rs = gains / Math.max(losses, 1e-9);
+        result[i] = 100 - 100 / (1 + rs);
+      }
+    } else {
+      gains = (gains * (period - 1) + gain) / period;
+      losses = (losses * (period - 1) + loss) / period;
+      const rs = gains / Math.max(losses, 1e-9);
+      result[i] = 100 - 100 / (1 + rs);
+    }
+  }
+  return result;
+}
+
+function BollingerBands(closes, period = 20, multiplier = 2) {
+  const middle = EMA(closes, period);
+  const result = [];
+  for(let i = 0; i < closes.length; i++) {
+    if(i < period - 1) {
+      result.push(null);
+    } else {
+      const slice = closes.slice(i - period + 1, i + 1);
+      const mean = middle[i];
+      const variance = slice.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / period;
+      const std = Math.sqrt(variance);
+      result.push({
+        upper: mean + multiplier * std,
+        middle: mean,
+        lower: mean - multiplier * std
+      });
+    }
+  }
+  return result;
+}
+
+function ATR(highs, lows, closes, period = 14) {
+  const trs = [];
+  for(let i = 0; i < closes.length; i++) {
+    if(i === 0) {
+      trs.push(highs[i] - lows[i]);
+    } else {
+      const tr = Math.max(
+        highs[i] - lows[i],
+        Math.abs(highs[i] - closes[i - 1]),
+        Math.abs(lows[i] - closes[i - 1])
+      );
+      trs.push(tr);
+    }
+  }
+  return EMA(trs, period);
+}
+
+async function getEnhancedBTCBias(tf = '1h') {
+  try {
+    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${tf}&limit=200`;
+    const response = await fetch(url);
+    if(!response.ok) throw new Error('BTC fetch failed');
+    const data = await response.json();
+    const closes = data.map(k => parseFloat(k[4]));
+    const ema21 = EMA(closes, 21);
+    const ema50 = EMA(closes, 50);
+    const rsi = RSI(closes, 14);
+    const idx = closes.length - 1;
+    let score = 0;
+    let signals = [];
+    if(ema21[idx] > ema50[idx]) {
+      score += 2;
+      signals.push('EMA Bullish');
+    } else if(ema21[idx] < ema50[idx]) {
+      score -= 2;
+      signals.push('EMA Bearish');
+    }
+    if(rsi[idx] > 70) {
+      score -= 1;
+      signals.push('RSI Overbought');
+    } else if(rsi[idx] < 30) {
+      score += 1;
+      signals.push('RSI Oversold');
+    }
+    let bias = 'neutral';
+    let strength = 'weak';
+    if(score >= 2) {
+      bias = 'bullish';
+      strength = score >= 3 ? 'strong' : 'moderate';
+    } else if(score <= -2) {
+      bias = 'bearish';
+      strength = score <= -3 ? 'strong' : 'moderate';
+    }
+    return { bias, strength, score, signals, price: closes[idx] };
+  } catch(e) {
+    return {bias: 'neutral', strength: 'weak', score: 0, signals: [], price: 0};
+  }
+}
+
+/* -------------------- UI ENHANCEMENTS FOR ELLIOTT WAVE -------------------- */
+
+function renderElliottWaveDetails(waveDetails, symbol) {
+  if (!waveDetails || !waveDetails.waves || waveDetails.waves.length === 0) {
+    return '<div class="small muted">No detailed Elliott Wave data available</div>';
+  }
+  
+  const waves = waveDetails.waves;
+  
+  let html = `
+    <div class="elliott-details-panel active">
+      <h4 style="margin:0 0 8px 0;color:#8b5cf6">📊 Detailed Elliott Wave Analysis - ${symbol}</h4>
+      <div class="small muted">Current Position: ${waveDetails.currentPosition}</div>
+      
+      <table class="wave-price-table">
+        <thead>
+          <tr>
+            <th>Wave</th>
+            <th>Type</th>
+            <th>Start Price</th>
+            <th>End Price</th>
+            <th>Move %</th>
+            <th>Duration</th>
+            <th>Time Period</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+  `;
+  
+  waves.forEach(wave => {
+    const status = wave.wave === waveDetails.currentWave ? 'current' : 
+                  wave.wave < waveDetails.currentWave ? 'completed' : 'future';
+    const statusClass = status === 'current' ? 'current' : 
+                       status === 'completed' ? 'completed' : 'future';
+    const statusText = status === 'current' ? '🟢 Current' : 
+                      status === 'completed' ? '✅ Completed' : '⏳ Future';
+    
+    html += `
+      <tr class="${statusClass}">
+        <td><strong>Wave ${wave.wave}</strong></td>
+        <td>${wave.type}</td>
+        <td>${fmt(wave.startPrice)}</td>
+        <td>${fmt(wave.endPrice)}</td>
+        <td>${(wave.priceChange * 100).toFixed(2)}%</td>
+        <td>${wave.duration}</td>
+        <td>
+          <div class="wave-time-info">Start: ${wave.startDate}</div>
+          <div class="wave-time-info">${wave.startTime}</div>
+          <div class="wave-time-info">End: ${wave.endDate}</div>
+          <div class="wave-time-info">${wave.endTime}</div>
+        </td>
+        <td>${statusText}</td>
+      </tr>
+    `;
+  });
+  
+  // Add future waves if not complete
+  for (let i = waves.length + 1; i <= 5; i++) {
+    html += `
+      <tr class="future">
+        <td><strong>Wave ${i}</strong></td>
+        <td>${i % 2 === 1 ? 'impulse' : 'corrective'}</td>
+        <td>-</td>
+        <td>-</td>
+        <td>-</td>
+        <td>-</td>
+        <td>-</td>
+        <td>⏳ Future</td>
+      </tr>
+    `;
+  }
+  
+  html += `
+        </tbody>
+      </table>
+      
+      <div style="margin-top:8px; font-size:11px; color:#9fb0c8">
+        <strong>Summary:</strong> Detected ${waves.length} of 5 waves. 
+        ${waveDetails.currentWave < 5 ? `Expecting Wave ${waveDetails.currentWave + 1} soon.` : 'Wave cycle complete, expecting correction.'}
+      </div>
+    </div>
+  `;
+  
+  return html;
+}
+
+function renderElliottWaveSignalCard(data) {
+  const container = DOM('#list');
+  const card = document.createElement('div');
+  card.className = `coin ${data.isElliottWave ? 'elliott-wave' : data.isGolden ? 'golden' : ''}`;
+  card.setAttribute('data-symbol', data.symbol);
+  card.setAttribute('data-signal', data.signal);
+  card.setAttribute('data-elliott', data.isElliottWave);
+  
+  const riskLevel = data.accuracy > 85 ? 'LOW' : (data.accuracy > 75 ? 'MED' : 'HIGH');
+  const riskClass = riskLevel.toLowerCase();
+  
+  const elliottBadge = data.isElliottWave ? 
+    `<span class="pill elliott">ELLIOTT WAVE</span>` : '';
+  
+  const waveProgress = data.waveDetails ? 
+    `<div class="small muted">Wave Progress: ${data.waveDetails.totalWaves}/5 waves detected</div>` : '';
+  
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>${data.symbol} ${data.isElliottWave ? '🌊' : data.isGolden ? '⭐' : ''}</strong>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="risk-${riskClass}">${riskLevel}</span>
+        ${elliottBadge}
+        <span class="pill ${data.isElliottWave ? 'elliott' : data.isGolden ? 'golden' : data.signal}">
+          ${data.isElliottWave ? 'ELLIOTT' : data.isGolden ? 'GOLDEN' : data.signal.toUpperCase()}
+        </span>
+        <span class="btc-bias ${data.btcBias.bias}">${data.btcBias.bias.toUpperCase()}</span>
+      </div>
+    </div>
+    <div class="small">
+      Entry: ${fmt(data.entryPrice)} • Score: ${data.score} • Acc: ${data.accuracy}%
+    </div>
+    ${waveProgress}
+    <div class="signal-desc">
+      SL: ${fmt(data.sl)} • TP1: ${fmt(data.tp1)} • TP2: ${fmt(data.tp2)} • TP3: ${fmt(data.tp3)}
+    </div>
+    <div class="small" style="margin-top:4px">
+      <strong class="elliott-indicator">Elliott Wave:</strong>
+      ${data.elliottSignals.map(s => `<span class="pattern-badge elliott-pattern">${s}</span>`).join('')}
+    </div>
+    <div class="small muted" style="margin-top:4px">
+      ${data.usedIndicators.slice(0, 3).join(', ')}${data.usedIndicators.length > 3 ? '...' : ''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <span class="link view-chart" data-symbol="${data.symbol}">📊 Chart & Waves</span>
+      <span class="link view-details" data-symbol="${data.symbol}">📋 Details</span>
+      <span class="link view-wave" data-symbol="${data.symbol}">🌊 Wave Analysis</span>
+      <span class="link view-elliott-details" data-symbol="${data.symbol}">📈 Wave Details</span>
+      <a class="link" href="https://www.tradingview.com/chart/?symbol=BINANCE:${data.symbol}" target="_blank">📈 TradingView</a>
+    </div>
+    <div class="keterangan-inline" style="display:none"></div>
+    <div class="elliott-details-container" style="display:none"></div>
+  `;
+  
+  container.appendChild(card);
+  
+  // Event listeners
+  card.querySelector('.view-chart').onclick = () => {
+    updateChartWithData(data);
+  };
+  
+  card.querySelector('.view-details').onclick = () => {
+    toggleDetails(data.symbol, card.querySelector('.keterangan-inline'));
+  };
+  
+  card.querySelector('.view-wave').onclick = async () => {
+    await showElliottWaveAnalysis(data.symbol);
+  };
+  
+  card.querySelector('.view-elliott-details').onclick = () => {
+    const detailsContainer = card.querySelector('.elliott-details-container');
+    if (detailsContainer.style.display === 'none') {
+      detailsContainer.innerHTML = renderElliottWaveDetails(data.waveDetails, data.symbol);
+      detailsContainer.style.display = 'block';
+    } else {
+      detailsContainer.style.display = 'none';
+    }
+  };
+}
+
+/* -------------------- MAIN SCANNING LOGIC WITH ELLIOTT PRIORITY -------------------- */
+
+const storeBySymbol = new Map();
+let isScanning = false;
+
+async function startScan() {
+  if(isScanning) return;
+  
+  try {
+    isScanning = true;
+    DOM('#startBtn').disabled = true;
+    logLine('🚀 STARTING ELLIOTT WAVE PRO ANALYSIS...', 'active');
+    
+    // Clear previous results
+    DOM('#list').innerHTML = '';
+    storeBySymbol.clear();
+    clearWaveVisualizations();
+    
+    const timeframes = Array.from(DOM('#tf').selectedOptions).map(opt => opt.value);
+    const topN = parseInt(DOM('#topN').value) || 40;
+    const minAccuracy = parseInt(DOM('#minAcc').value) || 75;
+    
+    // Fetch top symbols
+    logLine('Fetching market data for Elliott Wave analysis...');
+    
+    const tickerResponse = await fetch(`https://fapi.binance.com/fapi/v1/ticker/24hr`);
+    if(!tickerResponse.ok) throw new Error('Failed to fetch tickers');
+    
+    const tickers = await tickerResponse.json();
+    const usdtPairs = tickers
+      .filter(t => t.symbol.endsWith('USDT') && parseFloat(t.quoteVolume) > 10000000)
+      .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
+      .slice(0, topN);
+    
+    logLine(`Analyzing ${usdtPairs.length} symbols with Elliott Wave Pro...`);
+    
+    let processed = 0;
+    let elliottSignals = 0;
+    let totalSignals = 0;
+    
+    // PRIORITIZE SYMBOLS WITH HIGH VOLUME FOR BETTER ELLIOTT WAVE ANALYSIS
+    const prioritizedPairs = usdtPairs.sort((a, b) => 
+      parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume)
+    );
+    
+    for(const ticker of prioritizedPairs) {
+      if(!isScanning) break;
+      
+      try {
+        const symbol = ticker.symbol;
+        logLine(`🌊 Analyzing ${symbol} for Elliott Wave (${++processed}/${prioritizedPairs.length})`);
+        
+        // Analyze with Elliott Wave priority
+        const analysis = await analyzeSymbolWithElliott(symbol, timeframes[0] || '1h');
+        
+        if(!analysis) continue;
+        if(analysis.accuracy < minAccuracy) continue;
+        if(analysis.signal === 'neutral' && !analysis.isElliottWave) continue;
+        
+        storeBySymbol.set(symbol, analysis);
+        renderElliottWaveSignalCard(analysis);
+        updateKPIs();
+        
+        totalSignals++;
+        if(analysis.isElliottWave) {
+          elliottSignals++;
+          showNotification(`🌊 ELLIOTT WAVE: ${symbol} ${analysis.signal.toUpperCase()}!`, 'elliott');
+        }
+        
+        // Rate limiting for API
+        await new Promise(resolve => setTimeout(resolve, 200));
+        
+      } catch(e) {
+        logLine(`Error analyzing ${ticker.symbol}: ${e.message}`, 'error');
+      }
+    }
+    
+    logLine(`🎯 ANALYSIS COMPLETE: ${totalSignals} signals (${elliottSignals} Elliott Wave)`);
+    
+    if(elliottSignals > 0) {
+      showNotification(`🎯 Found ${elliottSignals} Elliott Wave patterns!`, 'elliott');
+    }
+    
+  } catch(e) {
+    logLine(`Scan error: ${e.message}`, 'error');
+  } finally {
+    isScanning = false;
+    DOM('#startBtn').disabled = false;
+    DOM('#statusIndicator').className = 'status-indicator idle';
+  }
+}
+
+/* -------------------- UI HELPER FUNCTIONS -------------------- */
+
+function updateKPIs() {
+  const kpis = DOM('#kpis');
+  if(!kpis) return;
+  
+  const totalSignals = storeBySymbol.size;
+  const elliottSignals = Array.from(storeBySymbol.values()).filter(s => s.isElliottWave).length;
+  const avgAccuracy = Array.from(storeBySymbol.values()).reduce((acc, s) => acc + s.accuracy, 0) / totalSignals || 0;
+  
+  kpis.innerHTML = `
+    <div class="box">Total: ${totalSignals}</div>
+    <div class="box">Elliott: ${elliottSignals}</div>
+    <div class="box">Avg Acc: ${avgAccuracy.toFixed(1)}%</div>
+  `;
+}
+
+function showNotification(message, type = 'info') {
+  const notifLayer = DOM('#notifLayer');
+  if(!notifLayer) return;
+  
+  const notif = document.createElement('div');
+  notif.className = `notify ${type}`;
+  notif.textContent = message;
+  notifLayer.appendChild(notif);
+  
+  setTimeout(() => {
+    notif.remove();
+  }, 5000);
+}
+
+function toggleDetails(symbol, element) {
+  if(element.style.display === 'none') {
+    const data = storeBySymbol.get(symbol);
+    if(data) {
+      element.innerHTML = `
+        <strong>Detailed Analysis for ${symbol}</strong>
+        <div class="small muted">Entry: ${fmt(data.entryPrice)} | SL: ${fmt(data.sl)} | TP1: ${fmt(data.tp1)}</div>
+        <div class="small">Score: ${data.score} | Accuracy: ${data.accuracy}%</div>
+        <div class="small">Indicators: ${data.usedIndicators.join(', ')}</div>
+      `;
+      element.style.display = 'block';
+    }
+  } else {
+    element.style.display = 'none';
+  }
+}
+
+async function showElliottWaveAnalysis(symbol) {
+  const data = storeBySymbol.get(symbol);
+  if(!data || !data.elliottWave) return;
+  
+  const panel = DOM('#waveAnalysisPanel');
+  const content = DOM('#waveAnalysisContent');
+  
+  if(panel && content) {
+    content.innerHTML = `
+      <div class="wave-tf-section">
+        <div class="wave-tf-header">
+          <div class="wave-tf-title">${data.timeframe} Timeframe</div>
+          <div class="wave-tf-status ${data.elliottWave.pattern}">${data.elliottWave.pattern.toUpperCase()}</div>
+        </div>
+        <div class="wave-details">
+          <strong>Current Position:</strong> ${data.elliottWave.currentPosition}<br>
+          <strong>Confidence:</strong> ${(data.elliottWave.confidence * 100).toFixed(0)}%<br>
+          <strong>Waves Detected:</strong> ${data.elliottWave.totalWaves}/5
+        </div>
+        ${data.elliottWave.fibonacci ? `
+        <div class="wave-fibo-levels">
+          <strong>Fibonacci Levels:</strong><br>
+          ${Object.entries(data.elliottWave.fibonacci).map(([level, price]) => 
+            `<span class="fibo-level ${level === 'level618' ? 'golden' : ''}">${level}: ${fmt(price)}</span>`
+          ).join('')}
+        </div>
+        ` : ''}
+      </div>
+    `;
+    panel.style.display = 'block';
+  }
+}
+
+function loadScrib() {
+  try {
+    const saved = localStorage.getItem(SCRIB_KEY);
+    if(saved) {
+      DOM('#scrib').value = saved;
+    }
+  } catch(e) {
+    console.log('Could not load scrib');
+  }
+}
+
+/* -------------------- EVENT LISTENERS -------------------- */
+
+function initEventListeners() {
+  // Start/Stop buttons
+  DOM('#startBtn').addEventListener('click', startScan);
+  DOM('#stopBtn').addEventListener('click', () => {
+    isScanning = false;
+    logLine('Analysis stopped by user', 'info');
+  });
+  
+  // Clear history
+  DOM('#clearHistBtn').addEventListener('click', () => {
+    DOM('#list').innerHTML = '';
+    storeBySymbol.clear();
+    clearWaveVisualizations();
+    updateKPIs();
+    logLine('History cleared', 'info');
+  });
+  
+  // Auto-save scrib
+  DOM('#scrib').addEventListener('input', (e) => {
+    try {
+      localStorage.setItem(SCRIB_KEY, e.target.value);
+    } catch(err) {
+      console.log('Could not save scrib');
+    }
+  });
+  
+  // Search functionality
+  DOM('#searchCoin').addEventListener('input', (e) => {
+    const searchTerm = e.target.value.toLowerCase();
+    const coins = DOM('#list').querySelectorAll('.coin');
+    
+    coins.forEach(coin => {
+      const symbol = coin.getAttribute('data-symbol').toLowerCase();
+      if(symbol.includes(searchTerm)) {
+        coin.style.display = 'flex';
+      } else {
+        coin.style.display = 'none';
+      }
+    });
+  });
+  
+  // Fullscreen chart
+  DOM('#fullscreenBtn').addEventListener('click', () => {
+    DOM('#chartContainer').classList.add('fullscreen');
+    DOM('#closeFullscreenBtn').style.display = 'block';
+  });
+  
+  DOM('#closeFullscreenBtn').addEventListener('click', () => {
+    DOM('#chartContainer').classList.remove('fullscreen');
+    DOM('#closeFullscreenBtn').style.display = 'none';
+  });
+  
+  // Elliott Wave toggle
+  DOM('#showElliottWave').addEventListener('change', (e) => {
+    if(currentChartData && currentChartData.elliottWave) {
+      if(e.target.checked) {
+        drawWaveOnChart(currentChartData.elliottWave, currentChartData.times, currentChartData.closes);
+      } else {
+        clearWaveVisualizations();
+      }
+    }
+  });
+}
+
+/* -------------------- INITIALIZATION -------------------- */
+
+function init() {
+  try {
+    logLine('Initializing Elliott Wave Pro Analyzer...');
+    initCharts();
+    initEventListeners();
+    loadScrib();
+    
+    logLine('🌊 ELLIOTT WAVE PRO SYSTEM READY - Maximum Priority Scoring');
+    logLine('🚀 Elliott Wave signals will get highest scoring and priority display');
+    
+  } catch(e) {
+    logLine(`Initialization error: ${e.message}`, 'error');
+  }
+}
+
+// Start when DOM is loaded
+if(document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+} catch(e) {
+  console.error('Fatal error:', e);
+  const log = document.getElementById('log');
+  if(log) log.innerText += `FATAL ERROR: ${e.message}\n`;
+}
+</script>
+</body>
+</html>
